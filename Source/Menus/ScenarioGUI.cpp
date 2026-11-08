@@ -183,7 +183,7 @@ void ScenarioGUI::SetSelectedScene(Scene* newSelectedScene) {
 			m_DrawDefaultScenePreview = true;
 		}
 
-		m_SceneNameLabel->SetText(m_SelectedScene->GetPresetName());
+		m_SceneNameLabel->SetText(m_SelectedScene->GetDisplayName());
 
 		Vector sceneSizeMeters = m_SelectedScene->GetDimensions() / c_PPM;
 		std::string sceneDimensions = "Site Dimensions: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
@@ -258,7 +258,7 @@ void ScenarioGUI::FetchActivitiesAndScenesLists() {
 			}
 			m_ScenarioActivities.insert(activityAndCompatibleScenes);
 			// Add to the activity selection ComboBox and attach the activity pointer, not passing in ownership.
-			m_ActivitySelectComboBox->AddItem(presetActivity->GetPresetName(), "", nullptr, presetActivity);
+			m_ActivitySelectComboBox->AddItem(presetActivity->GetDisplayName(), "", nullptr, presetActivity);
 
 			if (presetActivity == m_SelectedActivity) {
 				prevSelectedActivityIndex = index;

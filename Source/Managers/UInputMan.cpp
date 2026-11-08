@@ -1261,10 +1261,13 @@ void UInputMan::ApplyInputEvent(const SDL_Event& inputEvent) {
 			Mouse& mouse = m_MouseStates[inputEvent.motion.which];
 			mouse.id = inputEvent.motion.which;
 			mouse.position = {inputEvent.motion.x, inputEvent.motion.y};
-			mouse.relativeMotion += {inputEvent.motion.xrel, inputEvent.motion.yrel};
-
 			m_MouseStates[0].position = {inputEvent.motion.x, inputEvent.motion.y};
-			m_MouseStates[0].relativeMotion += {inputEvent.motion.xrel, inputEvent.motion.yrel};
+
+			// The position has to keep updating even while mouse moving is disabled, because it's what decides when to enable it again.
+			if (!m_DisableMouseMoving) {
+				mouse.relativeMotion += {inputEvent.motion.xrel, inputEvent.motion.yrel};
+				m_MouseStates[0].relativeMotion += {inputEvent.motion.xrel, inputEvent.motion.yrel};
+			}
 
 			if (g_WindowMan.FullyCoversAllDisplays()) {
 				int windowPosX = 0;
