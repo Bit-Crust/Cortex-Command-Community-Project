@@ -370,8 +370,8 @@ const Entity* PresetMan::GetEntityPresetOfClass(Reader& reader, const std::strin
 				RTEAbort("Reading of a preset instance \"" + pNewInstance->GetPresetName() + "\" of class " + pNewInstance->GetClassName() + " failed in file " + reader.GetCurrentFilePath() + ", shortly before line #" + reader.GetCurrentFileLine());
 			}
 		} else if (pNewInstance) {
-			// Try to add the instance to the collection. What the other machine sent only names a preset that is here, and doesn't become or replace one.
-			if (!reader.IsStrict()) {
+			// Try to add the instance to the collection
+			if (reader.GetRegistersPresets()) {
 				m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
 			}
 
@@ -422,8 +422,7 @@ Entity* PresetMan::ReadReflectedPresetOfClass(Reader& reader, const std::string&
 		} else {
 			// Try to add the instance to the collection.
 			// Note that we'll return this instance regardless of whether the adding was succesful or not
-			// What the other machine sent doesn't become a preset here, which would also copy it as if it were whole.
-			if (!reader.IsStrict()) {
+			if (reader.GetRegistersPresets()) {
 				m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
 			}
 			return pNewInstance;

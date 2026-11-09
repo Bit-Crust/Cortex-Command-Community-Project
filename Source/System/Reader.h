@@ -111,6 +111,14 @@ namespace RTE {
 		/// @param overwrites Whether this should overwrite existing definitions or not.
 		void SetPresetOverwriting(bool overwrites = true) { m_OverwriteExisting = overwrites; }
 
+		/// Gets whether what's read from this is added to PresetMan as a preset when it's an original one, as for a DataModule's data.
+		/// @return Whether this registers the presets it reads.
+		bool GetRegistersPresets() const { return m_RegistersPresets; }
+
+		/// Sets whether what's read from this is added to PresetMan as a preset when it's an original one. A saved game's reader doesn't, since a save holds objects in play, not presets.
+		/// @param registersPresets Whether this should register the presets it reads.
+		void SetRegistersPresets(bool registersPresets) { m_RegistersPresets = registersPresets; }
+
 		/// Returns true if reader was told to skip InlcudeFile statements
 		/// @return Returns whether reader was told to skip included files.
 		bool GetSkipIncludes() const { return m_SkipIncludes; };
@@ -169,8 +177,11 @@ namespace RTE {
 		/// @param errorDesc The message describing what's wrong.
 		void ReportError(const std::string& errorDesc) const;
 
-		/// Makes this read what came from the other machine in a multiplayer game: an error fails the read instead of aborting, no other file is included, and every number has to read as one and be in bounds.
-		void SetStrict() { m_Strict = true; }
+		/// Makes this read what came from the other machine in a multiplayer game: an error fails the read instead of aborting, no other file is included, nothing read becomes a preset, and every number has to read as one and be in bounds.
+		void SetStrict() {
+			m_Strict = true;
+			m_RegistersPresets = false;
+		}
 
 		/// Tells whether this reads strictly, as for what came from the other machine.
 		/// @return Whether it does.
@@ -351,6 +362,7 @@ namespace RTE {
 		int m_CurrentLine; //!< The line number the stream is on.
 		bool m_OverwriteExisting; //!< Whether object instances read from this should overwrite any already existing ones with the same names.
 		bool m_SkipIncludes; //!< Indicates whether reader should skip included files.
+		bool m_RegistersPresets; //!< Whether what's read from this is added to PresetMan when it's an original preset.
 		bool m_CanFail; //!< Whether it's ok for the Reader to fail reading a file and fail silently instead of aborting.
 		bool m_NonModulePath; //!< Whether this Reader is reading from path that is not a DataModule and should just read it as provided.
 		bool m_Strict = false; //!< Whether this reads what came from the other machine, which fails on any error and takes no includes or numbers out of bounds.

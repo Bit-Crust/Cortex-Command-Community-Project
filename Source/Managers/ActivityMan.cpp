@@ -396,6 +396,8 @@ bool ActivityMan::LaunchGameFromMemory(const std::string& saveName, const std::s
 	}
 
 	Reader reader(std::make_unique<std::istringstream>(gameText), g_PresetMan.GetFullModulePath(c_UserScriptedSavesModuleName) + "/" + saveName + "/Save.ini", true, nullptr, false);
+	// A save holds what was in play, so nothing in it is a preset, even what an older save wrote as one.
+	reader.SetRegistersPresets(false);
 	if (strict) {
 		reader.SetStrict();
 	}

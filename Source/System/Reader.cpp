@@ -136,6 +136,7 @@ void Reader::Clear() {
 	m_DataModuleID = -1;
 	m_OverwriteExisting = false;
 	m_SkipIncludes = false;
+	m_RegistersPresets = true;
 	m_CanFail = false;
 	m_NonModulePath = false;
 	m_PropValueIsEmpty = false;
@@ -481,7 +482,10 @@ bool Reader::DiscardEmptySpace() {
 }
 
 void Reader::ReportRecoverableError(const std::string& errorDesc) const {
-	if (!m_CanFail) {
+	// What the other machine sent can't be allowed to bring up an assert.
+	if (m_Strict) {
+		ReportError(errorDesc);
+	} else if (!m_CanFail) {
 		RTEAssert(false, errorDesc + "\nError happened in " + m_FilePath + " at line " + std::to_string(m_CurrentLine) + "!");
 	} else {
 		g_ConsoleMan.PrintString("ERROR: " + errorDesc + " in " + m_FilePath + " at line " + std::to_string(m_CurrentLine) + ", skipping!");
