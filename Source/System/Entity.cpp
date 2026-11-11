@@ -134,7 +134,7 @@ namespace RTE {
 	/// @param description The description to write.
 	template <typename WriterType> static void WriteDescription(WriterType& writer, const std::string& description) {
 		if (description.find('\n') == std::string::npos) {
-			writer.NewPropertyWithValue("Description", description);
+			writer.NewProperty("Description", description);
 			return;
 		}
 
@@ -146,7 +146,7 @@ namespace RTE {
 
 		while (std::getline(lines, line)) {
 			if (!line.empty()) {
-				writer.NewPropertyWithValue("AddLine", line);
+				writer.NewProperty("AddLine", line);
 			}
 		}
 
@@ -158,13 +158,13 @@ namespace RTE {
 
 		writer.WriteIdentity();
 
-		if (writer.IsDistinct(&Entity::m_PresetDescription)) {
+		if (writer.ShouldWrite(&Entity::m_PresetDescription)) {
 			WriteDescription(writer, m_PresetDescription);
 		}
 
 		writer.NewDistinctCollection("_ClearGroups", "AddToGroup", &Entity::m_Groups);
 
-		writer.NewDistinctProperty("RandomWeight", &Entity::m_RandomWeight);
+		writer.NewProperty("RandomWeight", &Entity::m_RandomWeight);
 
 		return 0;
 	}
