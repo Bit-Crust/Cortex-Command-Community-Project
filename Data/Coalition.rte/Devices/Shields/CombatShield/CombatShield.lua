@@ -1,15 +1,7 @@
-local function updatePieSlicesAndSetToAutoAttachIfAppropriate(self)
+local function setToAutoAttachIfAppropriate(self)
 	local rootParent = self:GetRootParent();
-	if IsAHuman(rootParent) then
-		rootParent = ToAHuman(rootParent);
-		
-		local attachedToGun = IsHDFirearm(self:GetParent());
-		rootParent.PieMenu:GetFirstPieSliceByPresetName("Coalition Shield Detach PieSlice").Enabled = attachedToGun;
-		rootParent.PieMenu:GetFirstPieSliceByPresetName("Coalition Shield Attach PieSlice").Enabled = not attachedToGun;
-		
-		if not attachedToGun and not rootParent:IsPlayerControlled() then
-			self:SetNumberValue("AttachToAppropriateFirearm", 1);
-		end
+	if IsAHuman(rootParent) and not ToAHuman(rootParent):IsPlayerControlled() and not IsHDFirearm(self:GetParent()) then
+		self:SetNumberValue("AttachToAppropriateFirearm", 1);
 	end
 end
 
@@ -31,14 +23,7 @@ local function attachToAppropriateHDFirearm(self)
 				
 				if canAttachCombatShield then
 					self.Frame = 1;
-					parent.PieMenu:RemovePieSlicesByOriginalSource(self);
 					device:AddAttachable(self:GetParent():RemoveAttachable(self.UniqueID, false, false), Vector(math.floor(device.MuzzleOffset.X * 0.5) - 2, device.MuzzleOffset.Y));
-					if device:HasScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua") then
-						device:EnableScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua");
-					else
-						device:AddScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua");
-					end
-					self.pieSlicesNeedUpdate = true;
 					parent:EquipNamedDevice(device.ModuleName, device.PresetName, true);
 					return;
 				end
@@ -50,19 +35,20 @@ local function attachToAppropriateHDFirearm(self)
 	end
 end
 
+local function detachFromHDFirearm(self)
+	local parent = ToAHuman(self:GetRootParent());
+	self.Frame = 0;
+	parent:AddInventoryItem(self:GetParent():RemoveAttachable(self.UniqueID, false, false));
+end
+
 function Create(self)
-	self.updatePieSlicesAndSetToAutoAttachIfAppropriate = updatePieSlicesAndSetToAutoAttachIfAppropriate;
+	self.setToAutoAttachIfAppropriate = setToAutoAttachIfAppropriate;
 	self.attachToAppropriateHDFirearm = attachToAppropriateHDFirearm;
 
-	self:updatePieSlicesAndSetToAutoAttachIfAppropriate();
+	self:setToAutoAttachIfAppropriate();
 end
 
 function Update(self)
-	--OnAttach doesn't run when the gun this is on gets equipped
-	if self.pieSlicesNeedUpdate and IsAHuman(self:GetRootParent()) then
-		self.pieSlicesNeedUpdate = false;
-		self:updatePieSlicesAndSetToAutoAttachIfAppropriate();
-	end
 	if self:NumberValueExists("AttachToAppropriateFirearm") then
 		self:RemoveNumberValue("AttachToAppropriateFirearm");
 		self:attachToAppropriateHDFirearm();
@@ -70,37 +56,22 @@ function Update(self)
 end
 
 function OnAttach(self, newParent)
-	self:updatePieSlicesAndSetToAutoAttachIfAppropriate();
+	self:setToAutoAttachIfAppropriate();
 end
 
-function CoalitionShieldAttach(pieMenuOwner, pieMenu, pieSlice)
-	local deviceModuleAndPresetName = pieSlice.OriginalSource:GetModuleAndPresetName();
-	
-	local device = pieMenuOwner.EquippedItem;
-	if device:GetModuleAndPresetName() ~= deviceModuleAndPresetName then
-		device = pieMenuOwner.EquippedBGItem;
-	end
-	
-	if device and IsHeldDevice(device) then
-		ToHeldDevice(device):SetNumberValue("AttachToAppropriateFirearm", 1);
-	end
-end
-
-function CoalitionShieldDetach(pieMenuOwner, pieMenu, pieSlice)
-	local device = pieMenuOwner.EquippedItem;
-	if device and IsHDFirearm(device) then
-		device = ToHDFirearm(device);
-		for attachable in device.Attachables do
-			if attachable:GetModuleAndPresetName() == "Coalition.rte/Combat Shield" then
-				pieMenuOwner.PieMenu:GetFirstPieSliceByPresetName("Coalition Shield Detach PieSlice").Enabled = false;
-				pieMenuOwner.PieMenu:GetFirstPieSliceByPresetName("Coalition Shield Attach PieSlice").Enabled = true;
-				if device:HasScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua") then
-					device:DisableScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua");
-				end
-				attachable.Frame = 0;
-				pieMenuOwner:AddInventoryItem(device:RemoveAttachable(attachable.UniqueID, false, false));
-				break;
-			end
+function WhilePieMenuOpen(self, pieMenu)
+	for pieSlice in pieMenu.PieSlices do
+		if pieSlice.PresetName == "Coalition Shield Toggle PieSlice" and ToMovableObject(pieSlice.OriginalSource).UniqueID == self.UniqueID then
+			pieSlice.Description = IsHDFirearm(self:GetParent()) and "Detach" or "Attach";
 		end
+	end
+end
+
+function CoalitionShieldToggle(pieMenuOwner, pieMenu, pieSlice)
+	local shield = ToHeldDevice(MovableMan:FindObjectByUniqueID(ToMovableObject(pieSlice.OriginalSource).UniqueID));
+	if IsHDFirearm(shield:GetParent()) then
+		detachFromHDFirearm(shield);
+	else
+		attachToAppropriateHDFirearm(shield);
 	end
 end

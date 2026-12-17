@@ -180,6 +180,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Lua functions that hand over ownership of an object, like `MovableMan:RemoveParticle()`, now return it as its actual class instead of a base class.  
 	This allows handing it straight over to something that needs that class, e.g. `target:AddAttachable(MovableMan:RemoveParticle(self))`. Converting it with functions like `ToAttachable()` gives a reference that isn't owned, which can't be handed over.
 
+- The Coalition Combat Shield now has a single Pie Menu slice that attaches or detaches it, instead of one for each. Attaching it this way is now immediate.
+
 - Improved navigation, making running and fast walkpaths much more consistent.
 
 - Increased fog-of-war resolution in all vanilla activities, and conquest, from 20x20 to 4x4.  
