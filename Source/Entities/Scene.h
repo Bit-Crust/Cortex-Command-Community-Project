@@ -452,6 +452,12 @@ namespace RTE {
 		/// @param whichToRemove The list order number of the object to remove. If -1, the last one is removed. (default: -1)
 		void RemovePlacedObject(int whichSet, int whichToRemove = -1);
 
+		/// Removes a SceneObject placed in this scene without deleting it.
+		/// @param whichSet Which set of placed objects to take from. See the PlacedObjectSets enum.
+		/// @param whichToTake The list order number of the object to take. If -1, the last one is taken. (default: -1)
+		/// @return The SceneObject taken, or nullptr if there were none. Ownership IS transferred!
+		SceneObject* TakePlacedObject(int whichSet, int whichToTake = -1);
+
 		/// Returns the last placed object that graphically overlaps an absolute
 		/// point in the scene.
 		/// @param whichSet Which set of placed objects to pick from. See the PlacedObjectSets enum.
@@ -460,7 +466,7 @@ namespace RTE {
 		/// @param pListOrderPlace An int which will be filled out with the order place of any found object (default: 0)
 		/// in the list. if nothing is found, it will get a value of -1.
 		/// @return The last hit SceneObject, if any. Ownership is NOT transferred!
-		const SceneObject* PickPlacedObject(int whichSet, Vector& scenePoint, int* pListOrderPlace = 0) const;
+		SceneObject* PickPlacedObject(int whichSet, Vector& scenePoint, int* pListOrderPlace = 0) const;
 
 		/// Returns the last placed actor object that is closer than range to scenePoint
 		/// @param whichSet Which set of placed objects to pick from. See the PlacedObjectSets enum.
@@ -470,7 +476,7 @@ namespace RTE {
 		/// @param pListOrderPlace An int which will be filled out with the order place of any found object
 		/// in the list. if nothing is found, it will get a value of -1.
 		/// @return The closest actor SceneObject, if any. Ownership is NOT transferred!
-		const SceneObject* PickPlacedActorInRange(int whichSet, Vector& scenePoint, int range, int* pListOrderPlace) const;
+		SceneObject* PickPlacedActorInRange(int whichSet, Vector& scenePoint, int range, int* pListOrderPlace) const;
 
 		/// Updated the objects in the placed scene objects list of this. This is
 		/// mostly for the editor to represent the items correctly.
@@ -494,6 +500,11 @@ namespace RTE {
 		/// @param player Which player to set the resident brain of.
 		/// @param pNewBrain The Actor to set as the resident brain of the specified player.
 		void SetResidentBrain(int player, SceneObject* pNewBrain);
+
+		/// Removes the resident brain of a player from this scene without deleting it.
+		/// @param player Which player's brain to take.
+		/// @return The brain taken, or nullptr if there was none. Ownership IS transferred!
+		SceneObject* TakeResidentBrain(int player);
 
 		/// Gets the number of brains currently residing in this scene.
 		/// @return The number of resident brains who are installed here.

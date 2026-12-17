@@ -502,12 +502,10 @@ void GibEditorGUI::Update() {
 
 			// Pick an object under the cursor and start moving it
 			if (m_pController->IsState(PRESS_PRIMARY) && !m_pPicker->IsVisible()) {
-				const MovableObject* pPicked = PickPlacedObject(m_CursorPos, &m_GibListOrder);
-				if (pPicked) {
-					// Grab the position and a copy of the the object itself before killing it from the scene
-					m_pCurrentGib = dynamic_cast<MovableObject*>(pPicked->Clone());
+				if (PickPlacedObject(m_CursorPos, &m_GibListOrder)) {
+					delete m_pCurrentGib;
+					m_pCurrentGib = TakePlacedObject(m_GibListOrder);
 					m_CursorOffset = m_CursorPos - m_pCurrentGib->GetPos();
-					RemovePlacedObject(m_GibListOrder);
 					m_EditMade = true;
 
 					// Go to placing mode to move it around
@@ -697,21 +695,19 @@ void GibEditorGUI::AddPlacedObject(MovableObject* pObjectToAdd, int listOrder) {
 }
 
 void GibEditorGUI::RemovePlacedObject(int whichToRemove) {
-	if (m_PlacedGibs.empty())
-		return;
+	delete TakePlacedObject(whichToRemove);
+}
 
-	if (whichToRemove < 0 || whichToRemove >= m_PlacedGibs.size()) {
-		delete m_PlacedGibs.back();
-		m_PlacedGibs.pop_back();
-	} else {
-		// Find the spot
-		std::list<MovableObject*>::iterator itr = m_PlacedGibs.begin();
-		for (int i = 0; i != whichToRemove && itr != m_PlacedGibs.end(); ++i, ++itr)
-			;
-
-		delete (*itr);
-		m_PlacedGibs.erase(itr);
+MovableObject* GibEditorGUI::TakePlacedObject(int whichToTake) {
+	if (m_PlacedGibs.empty()) {
+		return nullptr;
 	}
+
+	bool takeLast = whichToTake < 0 || whichToTake >= m_PlacedGibs.size();
+	std::list<MovableObject*>::iterator itr = takeLast ? std::prev(m_PlacedGibs.end()) : std::next(m_PlacedGibs.begin(), whichToTake);
+	MovableObject* takenGib = *itr;
+	m_PlacedGibs.erase(itr);
+	return takenGib;
 }
 
 const MovableObject* GibEditorGUI::PickPlacedObject(Vector& scenePoint, int* pListOrderPlace) const {

@@ -1752,24 +1752,23 @@ void Scene::AddPlacedObject(int whichSet, SceneObject* pObjectToAdd, int listOrd
 }
 
 void Scene::RemovePlacedObject(int whichSet, int whichToRemove) {
-	if (m_PlacedObjects[whichSet].empty())
-		return;
-
-	if (whichToRemove < 0 || whichToRemove >= m_PlacedObjects[whichSet].size()) {
-		delete (m_PlacedObjects[whichSet].back());
-		m_PlacedObjects[whichSet].pop_back();
-	} else {
-		// Find the spot
-		std::list<SceneObject*>::iterator itr = m_PlacedObjects[whichSet].begin();
-		for (int i = 0; i != whichToRemove && itr != m_PlacedObjects[whichSet].end(); ++i, ++itr)
-			;
-
-		delete (*itr);
-		m_PlacedObjects[whichSet].erase(itr);
-	}
+	delete TakePlacedObject(whichSet, whichToRemove);
 }
 
-const SceneObject* Scene::PickPlacedObject(int whichSet, Vector& scenePoint, int* pListOrderPlace) const {
+SceneObject* Scene::TakePlacedObject(int whichSet, int whichToTake) {
+	std::list<SceneObject*>& placedObjects = m_PlacedObjects[whichSet];
+	if (placedObjects.empty()) {
+		return nullptr;
+	}
+
+	bool takeLast = whichToTake < 0 || whichToTake >= placedObjects.size();
+	std::list<SceneObject*>::iterator itr = takeLast ? std::prev(placedObjects.end()) : std::next(placedObjects.begin(), whichToTake);
+	SceneObject* takenObject = *itr;
+	placedObjects.erase(itr);
+	return takenObject;
+}
+
+SceneObject* Scene::PickPlacedObject(int whichSet, Vector& scenePoint, int* pListOrderPlace) const {
 	// REVERSE!
 	int i = m_PlacedObjects[whichSet].size() - 1;
 	for (std::list<SceneObject*>::const_reverse_iterator itr = m_PlacedObjects[whichSet].rbegin(); itr != m_PlacedObjects[whichSet].rend(); ++itr, --i) {
@@ -1785,7 +1784,7 @@ const SceneObject* Scene::PickPlacedObject(int whichSet, Vector& scenePoint, int
 	return 0;
 }
 
-const SceneObject* Scene::PickPlacedActorInRange(int whichSet, Vector& scenePoint, int range, int* pListOrderPlace) const {
+SceneObject* Scene::PickPlacedActorInRange(int whichSet, Vector& scenePoint, int range, int* pListOrderPlace) const {
 	SceneObject* pFoundObject = 0;
 	float sqrDistance = static_cast<float>(range * range);
 
@@ -1851,6 +1850,10 @@ void Scene::SetResidentBrain(int player, SceneObject* pNewBrain) {
 	}
 	delete m_ResidentBrains[player];
 	m_ResidentBrains[player] = pNewBrain;
+}
+
+SceneObject* Scene::TakeResidentBrain(int player) {
+	return std::exchange(m_ResidentBrains[player], nullptr);
 }
 
 int Scene::GetResidentBrainCount() const {
