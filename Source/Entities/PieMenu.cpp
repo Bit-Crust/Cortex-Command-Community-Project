@@ -528,6 +528,10 @@ PieSlice* PieMenu::ReplacePieSlice(const PieSlice* pieSliceToReplace, PieSlice* 
 		replacementPieSlice->SetSlotCount(pieSliceToReplace->GetSlotCount());
 		replacementPieSlice->SetMidAngle(pieSliceToReplace->GetMidAngle());
 
+		if (PieMenu* replacedPieSliceSubPieMenu = replacedPieSlice->GetSubPieMenu(); replacedPieSliceSubPieMenu && replacedPieSliceSubPieMenu == m_ActiveSubPieMenu) {
+			m_ActiveSubPieMenu->SetEnabled(false, false);
+			m_ActiveSubPieMenu = nullptr;
+		}
 		if (m_HoveredPieSlice == pieSliceToReplace) {
 			m_HoveredPieSlice = replacementPieSlice;
 		}
