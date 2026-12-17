@@ -177,6 +177,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 <details><summary><b>Changed</b></summary>
 
+- Lua functions that hand over ownership of an object, like `MovableMan:RemoveParticle()`, now return it as its actual class instead of a base class.  
+	This allows handing it straight over to something that needs that class, e.g. `target:AddAttachable(MovableMan:RemoveParticle(self))`. Converting it with functions like `ToAttachable()` gives a reference that isn't owned, which can't be handed over.
+
 - Improved navigation, making running and fast walkpaths much more consistent.
 
 - Increased fog-of-war resolution in all vanilla activities, and conquest, from 20x20 to 4x4.  
@@ -332,6 +335,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed actors and items being replaced by copies of themselves when a craft picked them up, which gave them a new `UniqueID` and reset their scripts. They now stay the same object, so scripts can find them aboard and after they come back out.
 
 - Fixed a craft leaking anything it had picked up since opening its hatch if it was removed before the hatch closed.
+
+- Fixed actors revived with a Medikit, and projectiles and shields that attach themselves to things, being replaced by copies of themselves, which gave them a new `UniqueID` and reset their scripts.
+
+- Fixed `MovableMan:ValidMO()` returning false for items that had been moved to the particles because there were too many of them.
+
+- Fixed undefined behavior when a script removes an object from the scene, or attaches it to something, during an `Update`.
+
+- Fixed objects that get attached right after a hard impact being able to gib from it afterwards.
 
 </details>
 

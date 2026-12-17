@@ -32,13 +32,13 @@ local function attachToAppropriateHDFirearm(self)
 				if canAttachCombatShield then
 					self.Frame = 1;
 					parent.PieMenu:RemovePieSlicesByOriginalSource(self);
-					device:AddAttachable(self:Clone(), Vector(math.floor(device.MuzzleOffset.X * 0.5) - 2, device.MuzzleOffset.Y));
+					device:AddAttachable(self:GetParent():RemoveAttachable(self.UniqueID, false, false), Vector(math.floor(device.MuzzleOffset.X * 0.5) - 2, device.MuzzleOffset.Y));
 					if device:HasScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua") then
 						device:EnableScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua");
 					else
 						device:AddScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua");
 					end
-					self.ToDelete = true;
+					self.pieSlicesNeedUpdate = true;
 					parent:EquipNamedDevice(device.ModuleName, device.PresetName, true);
 					return;
 				end
@@ -58,6 +58,11 @@ function Create(self)
 end
 
 function Update(self)
+	--OnAttach doesn't run when the gun this is on gets equipped
+	if self.pieSlicesNeedUpdate and IsAHuman(self:GetRootParent()) then
+		self.pieSlicesNeedUpdate = false;
+		self:updatePieSlicesAndSetToAutoAttachIfAppropriate();
+	end
 	if self:NumberValueExists("AttachToAppropriateFirearm") then
 		self:RemoveNumberValue("AttachToAppropriateFirearm");
 		self:attachToAppropriateHDFirearm();
@@ -93,8 +98,7 @@ function CoalitionShieldDetach(pieMenuOwner, pieMenu, pieSlice)
 					device:DisableScript("Coalition.rte/Devices/Shields/CombatShield/Support.lua");
 				end
 				attachable.Frame = 0;
-				local removedAttachable = device:RemoveAttachable(attachable, false, false);
-				pieMenuOwner:AddInventoryItem(removedAttachable:Clone())
+				pieMenuOwner:AddInventoryItem(device:RemoveAttachable(attachable.UniqueID, false, false));
 				break;
 			end
 		end

@@ -40,13 +40,13 @@ function OnFire(self)
 			MovableMan:AddParticle(cross);
 			
 			if target.Status == Actor.DEAD and target.Health == target.MaxHealth and target.WoundCount == 0 then
-				local newActor = target:Clone();
-				target.ToDelete = true;
-				newActor:SetControllerMode(Controller.CIM_AI, -1);
-				newActor.Status = Actor.STABLE;
-				MovableMan:AddActor(newActor);
-				newActor:FlashWhite(50);
-				ActivityMan:GetActivity():ReportDeath(target.Team, -1);
+				target:SetControllerMode(Controller.CIM_AI, -1);
+				target.Status = Actor.STABLE;
+				--The dead are only moved to the particles, and reported, at the end of the update they died in
+				if MovableMan:IsParticle(target) then
+					MovableMan:AddActor(MovableMan:RemoveParticle(target));
+					ActivityMan:GetActivity():ReportDeath(target.Team, -1);
+				end
 			end
 		else
 			self.failSound:Play(self.Pos);
