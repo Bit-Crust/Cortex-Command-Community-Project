@@ -169,6 +169,9 @@ namespace RTE {
 			Actor::Reset();
 		}
 
+		/// Destroys the script states of this and everything aboard it.
+		void DestroyScriptState() override;
+
 		/// Destroys and resets (through Clear()) the SceneLayer object.
 		/// @param notInherited Whether to only destroy the members defined in this derived class, or (default: false)
 		/// to destroy all inherited members also.

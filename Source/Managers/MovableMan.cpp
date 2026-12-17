@@ -1439,7 +1439,12 @@ void MovableMan::Update() {
 			ZoneScopedN("Actors Update");
 
 			g_PerformanceMan.StartPerformanceMeasurement(PerformanceMan::ActorsUpdate);
-			for (Actor* actor: m_Actors) {
+			// Updates can remove actors from the scene, e.g. when a craft takes one aboard, so this goes through a copy and skips the ones that are gone.
+			const std::vector<Actor*> actorsToUpdate(m_Actors.begin(), m_Actors.end());
+			for (Actor* actor: actorsToUpdate) {
+				if (!IsActor(actor)) {
+					continue;
+				}
 				actor->Update();
 
 				g_PerformanceMan.StartPerformanceMeasurement(PerformanceMan::ScriptsUpdate);

@@ -329,6 +329,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Fixed white speckles on dark terrain, such as cave backgrounds. The `Background` and `Dissolve` shaders smoothed their palette lookups, so pixels could take the colour of the neighbouring palette entry.
 
+- Fixed actors and items being replaced by copies of themselves when a craft picked them up, which gave them a new `UniqueID` and reset their scripts. They now stay the same object, so scripts can find them aboard and after they come back out.
+
+- Fixed a craft leaking anything it had picked up since opening its hatch if it was removed before the hatch closed.
+
 </details>
 
 <details><summary><b>Removed</b></summary>

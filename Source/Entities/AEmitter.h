@@ -337,6 +337,9 @@ namespace RTE {
 		/// @return The SoundContainer for this AEmitter's emission sound.
 		SoundContainer* GetEmissionSound() const { return m_EmissionSound; }
 
+		/// Stops this AEmitter's emission sound. If it's still emitting, the sound starts over with its next update.
+		void StopEmissionSound();
+
 		/// Sets this AEmitter's emission sound. Ownership IS transferred!
 		/// @param newSound The new SoundContainer for this AEmitter's emission sound.
 		void SetEmissionSound(SoundContainer* newSound) { m_EmissionSound = newSound; }

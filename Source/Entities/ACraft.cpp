@@ -2,6 +2,7 @@
 
 #include "AtomGroup.h"
 #include "Leg.h"
+#include "PieMenu.h"
 #include "Controller.h"
 #include "Matrix.h"
 #include "AEmitter.h"
@@ -22,6 +23,22 @@ AbstractClassInfo(ACraft, Actor);
 const std::string ACraft::Exit::c_ClassName = "Exit";
 
 bool ACraft::s_CrabBombInEffect = false;
+
+/// Stops the sounds an MO would otherwise only stop in its own update, which it doesn't get while it's in an inventory.
+static void StopContinuousSounds(MOSRotating* mo) {
+	if (AEmitter* emitter = dynamic_cast<AEmitter*>(mo)) {
+		emitter->StopEmissionSound();
+	} else if (HDFirearm* firearm = dynamic_cast<HDFirearm*>(mo)) {
+		firearm->Deactivate();
+		firearm->StopActivationSound();
+	}
+	for (AEmitter* wound: mo->GetWoundList()) {
+		StopContinuousSounds(wound);
+	}
+	for (Attachable* attachable: mo->GetAttachableList()) {
+		StopContinuousSounds(attachable);
+	}
+}
 
 #define EXITLINESPACING 7
 #define EXITSUCKDELAYMS 1500
@@ -331,10 +348,22 @@ int ACraft::Save(Writer& writer) const {
 	return 0;
 }
 
+void ACraft::DestroyScriptState() {
+	for (MovableObject* collectedItem: m_CollectedInventory) {
+		collectedItem->DestroyScriptState();
+	}
+
+	Actor::DestroyScriptState();
+}
+
 void ACraft::Destroy(bool notInherited) {
 	delete m_HatchOpenSound;
 	delete m_HatchCloseSound;
 	delete m_CrashSound;
+
+	for (MovableObject* collectedItem: m_CollectedInventory) {
+		delete collectedItem;
+	}
 
 	if (!notInherited)
 		Actor::Destroy();
@@ -680,20 +709,22 @@ void ACraft::Update() {
 						// Set AI controller of the Actor going into the ship
 						if (pCaughtActor->GetTeam() == m_Team && g_ActivityMan.GetActivity() && pCaughtActor->GetController()->IsPlayerControlled())
 							g_ActivityMan.GetActivity()->SwitchToActor(this, pCaughtActor->GetController()->GetPlayer(), pCaughtActor->GetTeam());
-						// Add (copy) of caught Actor to this' inventory
-						AddInventoryItem(dynamic_cast<MovableObject*>(pCaughtActor->Clone()));
-						// Delete the original from scene - this is safer than 'removing' or handing over ownership halfway through MovableMan's update
-						pCaughtActor->SetToDelete();
-						// Negate the team 'loss' that will be reported when the deletion is done
-						g_ActivityMan.GetActivity()->ReportDeath(pCaughtActor->GetTeam(), -1);
+						// A craft of another team doesn't take over control, so the passenger has to be let go of here
+						pCaughtActor->SetControllerMode(Controller::CIM_AI);
+						pCaughtActor->GetPieMenu()->SetEnabled(false, false);
+						// A brain isn't in the scene while aboard, so leave it to the Activity to assign the craft carrying it instead
+						if (Activity* activity = g_ActivityMan.GetActivity(); activity && activity->IsAssignedBrain(pCaughtActor)) {
+							activity->SetPlayerBrain(nullptr, activity->IsBrainOfWhichPlayer(pCaughtActor));
+						}
 					}
-					// Any other MO has been caught, jsut add it to inventory
-					// TODO: do we need special case for Attachables?? (so we can detach them first? - probably no because SuckInMOs is unlikely to return an attahced thing)
-					else {
-						// Add (copy) of caught Actor to this' inventory
-						AddInventoryItem(dynamic_cast<MovableObject*>(pNewObject->Clone()));
-						// Delete the original from scene - this is safer than 'removing' or handing over ownership halfway through MovableMan's update
-						pNewObject->SetToDelete();
+					// Move the caught MO itself from the scene to the inventory, so it's still the same object when it comes out again
+					if (g_MovableMan.RemoveMO(pNewObject)) {
+						pNewObject->ClearForces();
+						pNewObject->ClearImpulseForces();
+						pNewObject->SetToSettle(false);
+						pNewObject->SetAsNoID();
+						StopContinuousSounds(pNewObject);
+						AddInventoryItem(pNewObject);
 					}
 					pNewObject = 0;
 				}

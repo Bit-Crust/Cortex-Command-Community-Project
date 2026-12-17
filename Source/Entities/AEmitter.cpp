@@ -256,6 +256,13 @@ void AEmitter::ResetEmissionTimers() {
 	}
 }
 
+void AEmitter::StopEmissionSound() {
+	if (m_EmissionSound) {
+		m_EmissionSound->Stop();
+	}
+	m_WasEmitting = false;
+}
+
 void AEmitter::EnableEmission(bool enable) {
 	if (!m_EmitEnabled && enable) {
 		m_LastEmitTmr.Reset();
