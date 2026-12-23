@@ -1991,12 +1991,21 @@ void MovableMan::Update() {
 			DeterminismChecker::RecordDraws(*object, phase, g_RandomGenerator.DrawCount() - before);
 		}
 	};
-	auto updateObject = [&](MovableObject* object) {
+	// Updates can remove MOs from the scene, e.g. when a craft takes an actor aboard, or when something sticks to what it hit, so these all go through a copy of their list and skip the ones that are gone.
+	// Returns whether the MO is still in the scene after its update.
+	auto updateObject = [&](MovableObject* object, bool (MovableMan::*isInScene)(const MovableObject*)) {
+		if (!(this->*isInScene)(object)) {
+			return false;
+		}
 		step(object, "Update", &MovableObject::Update);
 		g_PerformanceMan.StartPerformanceMeasurement(PerformanceMan::ScriptsUpdate);
 		step(object, "UpdateScripts", &MovableObject::UpdateScripts);
 		g_PerformanceMan.StopPerformanceMeasurement(PerformanceMan::ScriptsUpdate);
+		if (!(this->*isInScene)(object)) {
+			return false;
+		}
 		step(object, "ApplyImpulses", &MovableObject::ApplyImpulses);
+		return true;
 	};
 
 	{
@@ -2004,8 +2013,9 @@ void MovableMan::Update() {
 			ZoneScopedN("Actors Update");
 
 			g_PerformanceMan.StartPerformanceMeasurement(PerformanceMan::ActorsUpdate);
-			for (Actor* actor: m_Actors) {
-				updateObject(actor);
+			const std::vector<Actor*> actorsToUpdate(m_Actors.begin(), m_Actors.end());
+			for (Actor* actor: actorsToUpdate) {
+				updateObject(actor, &MovableMan::IsActor);
 			}
 			g_PerformanceMan.StopPerformanceMeasurement(PerformanceMan::ActorsUpdate);
 		}
@@ -2015,11 +2025,15 @@ void MovableMan::Update() {
 
 			int count = 0;
 			int itemLimit = m_Items.size() - m_MaxDroppedItems;
-			for (iIt = m_Items.begin(); iIt != m_Items.end(); ++iIt, ++count) {
-				updateObject(*iIt);
-				if (count <= itemLimit) {
-					(*iIt)->SetToSettle(true);
+			const std::vector<MovableObject*> itemsToUpdate(m_Items.begin(), m_Items.end());
+			for (MovableObject* item: itemsToUpdate) {
+				if (!updateObject(item, &MovableMan::IsDevice)) {
+					continue;
 				}
+				if (count <= itemLimit) {
+					item->SetToSettle(true);
+				}
+				++count;
 			}
 		}
 
@@ -2027,8 +2041,11 @@ void MovableMan::Update() {
 			ZoneScopedN("Particles Update");
 
 			g_PerformanceMan.StartPerformanceMeasurement(PerformanceMan::ParticlesUpdate);
-			for (MovableObject* particle: m_Particles) {
-				updateObject(particle);
+			const std::vector<MovableObject*> particlesToUpdate(m_Particles.begin(), m_Particles.end());
+			for (MovableObject* particle: particlesToUpdate) {
+				if (!updateObject(particle, &MovableMan::IsParticle)) {
+					continue;
+				}
 				step(particle, "RestDetection", &MovableObject::RestDetection);
 				// Copy particles that are at rest to the terrain and mark them for deletion.
 				if (particle->IsAtRest()) {
@@ -2163,6 +2180,7 @@ void MovableMan::Update() {
 						(*iIt)->SetRestThreshold(500);
 					}
 					m_Particles.push_back(*iIt);
+					m_ValidParticles.insert(*iIt);
 					m_ValidItems.erase(*iIt);
 					iIt++;
 				}

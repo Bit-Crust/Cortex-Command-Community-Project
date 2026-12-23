@@ -505,36 +505,27 @@ void AssemblyEditorGUI::Update() {
 					int objectListPosition = -1;
 
 					// Find out if we have AHuman under the cursor
-					const SceneObject* pPickedSceneObject = g_SceneMan.GetScene()->PickPlacedObject(editedSet, m_CursorPos, &objectListPosition);
-					const Actor* pAHuman = 0;
+					SceneObject* pPickedSceneObject = g_SceneMan.GetScene()->PickPlacedObject(editedSet, m_CursorPos, &objectListPosition);
+					AHuman* pAHuman = 0;
 
 					// Looks like we got nothing, search for actors in range then
 					if (!pPickedSceneObject)
 						pPickedSceneObject = g_SceneMan.GetScene()->PickPlacedActorInRange(editedSet, m_CursorPos, 20, &objectListPosition);
 
 					if (pPickedSceneObject) {
-						pAHuman = dynamic_cast<const AHuman*>(pPickedSceneObject);
+						pAHuman = dynamic_cast<AHuman*>(pPickedSceneObject);
 
 						if (!pAHuman) {
 							// Maybe we clicked the underlying bunker module, search for actor in range
 							pPickedSceneObject = g_SceneMan.GetScene()->PickPlacedActorInRange(editedSet, m_CursorPos, 20, &objectListPosition);
 
 							if (pPickedSceneObject)
-								pAHuman = dynamic_cast<const AHuman*>(pPickedSceneObject);
+								pAHuman = dynamic_cast<AHuman*>(pPickedSceneObject);
 						}
 
 						if (pAHuman) {
-							// Create a new AHuman instead of old one, give him an item, and delete old AHuman
-							SceneObject* pNewObject = dynamic_cast<SceneObject*>(pPickedSceneObject->Clone());
-							g_SceneMan.GetScene()->RemovePlacedObject(editedSet, objectListPosition);
-
-							AHuman* pAHuman = dynamic_cast<AHuman*>(pNewObject);
-							if (pAHuman) {
-								pAHuman->AddInventoryItem(dynamic_cast<MovableObject*>(m_pCurrentObject->Clone()));
-								pAHuman->FlashWhite(150);
-							}
-
-							g_SceneMan.GetScene()->AddPlacedObject(editedSet, pNewObject, objectListPosition);
+							pAHuman->AddInventoryItem(dynamic_cast<MovableObject*>(m_pCurrentObject->Clone()));
+							pAHuman->FlashWhite(150);
 
 							m_EditMade = true;
 							g_GUISound.PlacementThud()->Play();
@@ -712,12 +703,9 @@ void AssemblyEditorGUI::Update() {
 
 			// Pick an object under the cursor and start moving it
 			if (m_pController->IsState(PRESS_PRIMARY) && !m_pPicker->IsVisible()) {
-				const SceneObject* pPicked = g_SceneMan.GetScene()->PickPlacedObject(editedSet, m_CursorPos, &m_ObjectListOrder);
-				if (pPicked) {
-					// Grab the position and a copy of the the object itself before killing it from the scene
-					SetCurrentObject(dynamic_cast<SceneObject*>(pPicked->Clone()));
+				if (g_SceneMan.GetScene()->PickPlacedObject(editedSet, m_CursorPos, &m_ObjectListOrder)) {
+					SetCurrentObject(g_SceneMan.GetScene()->TakePlacedObject(editedSet, m_ObjectListOrder));
 					m_CursorOffset = m_CursorPos - m_pCurrentObject->GetPos();
-					g_SceneMan.GetScene()->RemovePlacedObject(editedSet, m_ObjectListOrder);
 					m_EditMade = true;
 
 					// Go to placing mode to move it around

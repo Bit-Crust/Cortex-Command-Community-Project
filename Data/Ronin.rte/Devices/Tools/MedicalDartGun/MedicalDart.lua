@@ -44,12 +44,27 @@ function OnCollideWithMO(self, mo, rootMO)
 					self.DrawAfterParent = math.random() * target.Radius < self.Radius;
 
 					self.InheritedRotAngleOffset = (self.PrevRotAngle - target.RotAngle) * target.FlipFactor;
-					target:AddAttachable(self:Clone(), stickOffset);
-					self.ToDelete = true;
+					self.stickOffset = stickOffset;
 				end
 				break;
 			end
 		end
+	end
+end
+
+function Update(self)
+	--This is still traveling while it collides, so it can't be attached until then
+	if self.stickOffset then
+		local target = MovableMan:FindObjectByUniqueID(self.targetID);
+		if target and not target.ToDelete then
+			self:ClearForces();
+			self:ClearImpulseForces();
+			self.Age = 0;
+			ToMOSRotating(target):AddAttachable(MovableMan:RemoveParticle(self), self.stickOffset);
+		else
+			self.targetID = nil;
+		end
+		self.stickOffset = nil;
 	end
 end
 

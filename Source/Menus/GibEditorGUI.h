@@ -146,6 +146,11 @@ namespace RTE {
 		/// @param whichToRemove The list order number of the object to remove. If -1, the last one is removed. (default: -1)
 		void RemovePlacedObject(int whichToRemove = -1);
 
+		/// Removes a gib placed in the editor without deleting it.
+		/// @param whichToTake The list order number of the gib to take. If -1, the last one is taken. (default: -1)
+		/// @return The gib taken, or nullptr if there were none. Ownership IS transferred!
+		MovableObject* TakePlacedObject(int whichToTake = -1);
+
 		/// Returns the last placed object that graphically overlaps an absolute
 		/// point in the scene. Note that the placed object don't really exist in
 		/// the scene, but in the editor. Their own Pos's are used.

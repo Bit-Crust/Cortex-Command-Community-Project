@@ -510,6 +510,8 @@ void Attachable::SetParent(MOSRotating* newParent) {
 	if (newParent) {
 		m_Parent = newParent;
 		m_Team = newParent->GetTeam();
+		// This only gets reset when traveling, which attached things don't do, so an impact from before being attached would otherwise count against the gib impulse limit forever.
+		m_TravelImpulse.Reset();
 		if (InheritsHFlipped() != 0) {
 			m_HFlipped = m_InheritsHFlipped == 1 ? m_Parent->IsHFlipped() : !m_Parent->IsHFlipped();
 		}

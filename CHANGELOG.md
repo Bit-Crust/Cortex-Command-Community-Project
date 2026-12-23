@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 	Added new `Actor` INI and Lua (R/W) property `CanRun` which denotes whether the Actor can run or not.  
 	Added new `Actor` INI and Lua (R/W) property `CrouchWalkSpeedMultiplier` which is a walking speed multiplier when at max crouch amount.
 
+- New `Actor` Lua function `SwapInventoryItemsByIndex(index1, index2)` to swap two items in the inventory. Returns whether both indices were valid.
+
 - New hotkey system for `Actor` and `HeldDevice`.  
 	Pressing a certain new hotkey will mark it as activated on `Actor` and `HeldDevice`, letting scripts make use of the new bindings easily.  
 	`Enum` binding for `HeldDevice.HeldDeviceHotkeyType`: `PRIMARYHOTKEY = 0, AUXILIARYHOTKEY = 1, HELDDEVICEHOTKEYTYPECOUNT = 2`.  
@@ -176,6 +178,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 </details>
 
 <details><summary><b>Changed</b></summary>
+
+- Lua functions that hand over ownership of an object, like `MovableMan:RemoveParticle()`, now return it as its actual class instead of a base class.  
+	This allows handing it straight over to something that needs that class, e.g. `target:AddAttachable(MovableMan:RemoveParticle(self))`. Converting it with functions like `ToAttachable()` gives a reference that isn't owned, which can't be handed over.
+
+- The Coalition Combat Shield now only shows the Pie Menu slice that applies, either attaching or detaching it, instead of both. If there's more than one firearm it can go on, attaching opens a sub-menu to choose between the next two and the previous one. Attaching is now immediate.
 
 - Improved navigation, making running and fast walkpaths much more consistent.
 
@@ -328,6 +335,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed the terrain background layer drawing at the terrain foreground's depth, which hid primitives drawn at a depth between `DrawDepth.Default` and `DrawDepth.TerrainBackground` behind it instead of showing them on top of the background.
 
 - Fixed white speckles on dark terrain, such as cave backgrounds. The `Background` and `Dissolve` shaders smoothed their palette lookups, so pixels could take the colour of the neighbouring palette entry.
+
+- Fixed actors and items being replaced by copies of themselves when a craft picked them up, which gave them a new `UniqueID` and reset their scripts. They now stay the same object, so scripts can find them aboard and after they come back out.
+
+- Fixed a craft leaking anything it had picked up since opening its hatch if it was removed before the hatch closed.
+
+- Fixed actors revived with a Medikit, and projectiles and shields that attach themselves to things, being replaced by copies of themselves, which gave them a new `UniqueID` and reset their scripts.
+
+- Fixed `MovableMan:ValidMO()` returning false for items that had been moved to the particles because there were too many of them.
+
+- Fixed undefined behavior when a script removes an object from the scene, or attaches it to something, during an `Update`.
+
+- Fixed objects that get attached right after a hard impact being able to gib from it afterwards.
+
+- Fixed a crash when a script replaces a `PieSlice` while its sub-menu is open.
 
 </details>
 

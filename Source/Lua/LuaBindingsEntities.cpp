@@ -252,6 +252,7 @@ LuaBindingRegisterFunctionDefinitionForType(EntityLuaBindings, Actor) {
 	    .addFunction("AddInventoryItem", &Actor::AddInventoryItem, LuaBinding::AdoptArg<2>)
 	    .addFunction("RemoveInventoryItem", (void(Actor::*)(const std::string&)) & Actor::RemoveInventoryItem)
 	    .addFunction("RemoveInventoryItem", (void(Actor::*)(const std::string&, const std::string&)) & Actor::RemoveInventoryItem)
+	    .addFunction("SwapInventoryItemsByIndex", &Actor::SwapInventoryItemsByIndex)
 	    .addFunction("RemoveInventoryItemAtIndex", &Actor::RemoveInventoryItemAtIndex, LuaBinding::AdoptResult)
 	    .addFunction("SwapNextInventory", &Actor::SwapNextInventory, LuaBinding::AdoptResult, LuaBinding::AdoptArg<2>)
 	    .addFunction("SwapPrevInventory", &Actor::SwapPrevInventory, LuaBinding::AdoptResult, LuaBinding::AdoptArg<2>)

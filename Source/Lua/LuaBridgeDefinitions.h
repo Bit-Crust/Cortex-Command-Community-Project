@@ -22,6 +22,7 @@
 #include <string_view>
 #include <tuple>
 #include <type_traits>
+#include <typeindex>
 #include <typeinfo>
 #include <unordered_map>
 #include <utility>
@@ -213,6 +214,25 @@ namespace RTE::LuaBinding {
 		explicit OwnedUserdata(T* object) { m_p = object; }
 	};
 
+	/// Functions that push an Entity as an owned object of its actual class, by that class. Every Lua state registers the same ones, one state after another.
+	using PushOwnedEntityFunction = void (*)(lua_State* luaState, Entity* entity);
+	inline std::unordered_map<std::type_index, PushOwnedEntityFunction> s_PushOwnedEntityFunctions;
+
+	/// Pushes an object onto the Lua stack, giving Lua the ownership of it. Pushes nil if the object is null.
+	/// An Entity is pushed as its actual class rather than as T, because casting it in Lua gives an object that Lua doesn't own, which then can't be handed over to anything that needs the actual class.
+	template <class T>
+	void PushOwned(lua_State* luaState, T* object) {
+		if constexpr (std::is_base_of_v<Entity, T>) {
+			if (object) {
+				if (auto pushFunction = s_PushOwnedEntityFunctions.find(typeid(*object)); pushFunction != s_PushOwnedEntityFunctions.end()) {
+					pushFunction->second(luaState, object);
+					return;
+				}
+			}
+		}
+		OwnedUserdata<T>::Push(luaState, object);
+	}
+
 	/// Gets the owned userdata at the given stack index, or null if the value there isn't an owned object.
 	inline OwnedUserdataBase* GetOwnedUserdata(lua_State* luaState, int index) {
 		if (lua_type(luaState, index) != LUA_TUSERDATA || !GetClassTypeInfo(luaState, index)) {
@@ -336,7 +356,7 @@ namespace luabridge {
 	template <class T>
 	struct Stack<RTE::LuaBinding::Owned<T>> {
 		[[nodiscard]] static Result push(lua_State* luaState, const RTE::LuaBinding::Owned<T>& value) {
-			RTE::LuaBinding::OwnedUserdata<T>::Push(luaState, value.Object);
+			RTE::LuaBinding::PushOwned(luaState, value.Object);
 			return {};
 		}
 	};
@@ -931,6 +951,9 @@ namespace RTE::LuaBinding {
 				record.ParentIndex = parent->second;
 			}
 			record.PushPointer = GetPushPointerFunction<T>();
+			if constexpr (std::is_base_of_v<Entity, T> && !std::is_abstract_v<T>) {
+				s_PushOwnedEntityFunctions.try_emplace(typeid(T), [](lua_State* luaState, Entity* entity) { OwnedUserdata<T>::Push(luaState, static_cast<T*>(entity)); });
+			}
 			registry.m_ClassIndices.emplace(record.ClassKey, m_RecordIndex);
 			registry.m_Classes.push_back(std::move(record));
 		}
