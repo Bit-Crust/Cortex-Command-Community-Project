@@ -158,7 +158,7 @@ std::vector<SceneLayerInfo> RebuildPacket::ToSceneLayers(std::vector<Layer>&& la
 		for (int y = 0; y < layer.height; ++y) {
 			std::memcpy(bitmap->line[y], layer.pixels.data() + static_cast<size_t>(y) * layer.width, layer.width);
 		}
-		infos.emplace_back(std::move(layer.name), std::unique_ptr<BITMAP>(bitmap));
+		infos.emplace_back(std::move(layer.name), std::unique_ptr<BITMAP, BitmapDeleter>(bitmap));
 	}
 	layers.clear();
 	return infos;
