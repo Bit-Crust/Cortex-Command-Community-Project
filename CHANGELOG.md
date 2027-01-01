@@ -329,6 +329,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Fixed white speckles on dark terrain, such as cave backgrounds. The `Background` and `Dissolve` shaders smoothed their palette lookups, so pixels could take the colour of the neighbouring palette entry.
 
+- Fixed `ACRocket`s losing their upper left thruster when a saved game is loaded, with it taking the place of the upper right one.
+
 </details>
 
 <details><summary><b>Removed</b></summary>
