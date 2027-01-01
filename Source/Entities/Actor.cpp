@@ -971,11 +971,13 @@ bool Actor::ParticlePenetration(HitData& hd) {
 	MovableObject* hitor = hd.Body[HITOR];
 	float damageToAdd = hitor->DamageOnCollision();
 	damageToAdd += penetrated ? hitor->DamageOnPenetration() : 0;
-	if (hitor->GetApplyWoundDamageOnCollision()) {
-		damageToAdd += m_pEntryWound->GetEmitDamage() * hitor->WoundDamageMultiplier();
-	}
-	if (hitor->GetApplyWoundBurstDamageOnCollision()) {
-		damageToAdd += m_pEntryWound->GetBurstDamage() * hitor->WoundDamageMultiplier();
+	if (m_pEntryWound) {
+		if (hitor->GetApplyWoundDamageOnCollision()) {
+			damageToAdd += m_pEntryWound->GetEmitDamage() * hitor->WoundDamageMultiplier();
+		}
+		if (hitor->GetApplyWoundBurstDamageOnCollision()) {
+			damageToAdd += m_pEntryWound->GetBurstDamage() * hitor->WoundDamageMultiplier();
+		}
 	}
 
 	if (damageToAdd != 0) {

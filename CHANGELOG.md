@@ -329,6 +329,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Fixed white speckles on dark terrain, such as cave backgrounds. The `Background` and `Dissolve` shaders smoothed their palette lookups, so pixels could take the colour of the neighbouring palette entry.
 
+- Fixed `MovableObject` INI properties `ApplyWoundDamageOnCollision` and `ApplyWoundBurstDamageOnCollision` having no effect, as they weren't copied from the preset.  
+	Fixed a crash when an object with either of them hits an `Actor` with no `EntryWound`.
+
 </details>
 
 <details><summary><b>Removed</b></summary>

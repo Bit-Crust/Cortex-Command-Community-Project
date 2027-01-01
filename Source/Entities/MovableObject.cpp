@@ -268,6 +268,8 @@ int MovableObject::Create(const MovableObject& reference) {
 	m_DamageOnCollision = reference.m_DamageOnCollision;
 	m_DamageOnPenetration = reference.m_DamageOnPenetration;
 	m_WoundDamageMultiplier = reference.m_WoundDamageMultiplier;
+	m_ApplyWoundDamageOnCollision = reference.m_ApplyWoundDamageOnCollision;
+	m_ApplyWoundBurstDamageOnCollision = reference.m_ApplyWoundBurstDamageOnCollision;
 	m_IgnoreTerrain = reference.m_IgnoreTerrain;
 
 	m_MOIDHit = reference.m_MOIDHit;
