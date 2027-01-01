@@ -329,6 +329,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Fixed white speckles on dark terrain, such as cave backgrounds. The `Background` and `Dissolve` shaders smoothed their palette lookups, so pixels could take the colour of the neighbouring palette entry.
 
+- Fixed `Activity` property `SceneName` always being empty on a running `Activity`, as it wasn't copied from the preset.
+
 </details>
 
 <details><summary><b>Removed</b></summary>
