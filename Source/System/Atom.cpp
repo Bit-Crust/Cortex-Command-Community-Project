@@ -177,7 +177,7 @@ template <typename WriterType> int Atom::WriteTo(WriterType& writer) const {
 	if (!m_OriginalOffset.IsZero())
 		writer.NewProperty("OriginalOffset", m_OriginalOffset);
 	if (m_Material != nullptr)
-		writer.NewProperty("Material", m_Material);
+		writer.NewPropertyWithPresetReference("Material", m_Material);
 	if (m_TrailColor.GetR() != 0 || m_TrailColor.GetG() != 0 || m_TrailColor.GetB() != 0)
 		writer.NewProperty("TrailColor", m_TrailColor);
 	if (m_TrailLength != 0) {

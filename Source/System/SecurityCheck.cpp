@@ -26,7 +26,6 @@
 #include "Scene.h"
 #include "SettingsMan.h"
 #include "SoundContainer.h"
-#include "Writer.h"
 
 #include "allegro.h"
 #include <SDL3/SDL.h>
@@ -38,6 +37,7 @@
 #include "NetLobby.h"
 #include "NetRoutes.h"
 #include "GameActivity.h"
+#include "IniWriter.h"
 
 #include <atomic>
 #include <bit>
@@ -75,8 +75,8 @@ std::string SecurityCheck::CopyText(const std::string& type, const std::string& 
 		}
 		auto stream = std::make_unique<std::ostringstream>();
 		std::ostringstream* text = stream.get();
-		Writer writer(std::move(stream));
-		Scene().SaveSceneObject(writer, copy.get(), false, true);
+		IniWriter writer(std::move(stream));
+		writer << *copy;
 		return text->str();
 }
 
@@ -476,8 +476,8 @@ static bool CheckNetworkRules() {
 
 	auto saved = std::make_unique<std::ostringstream>();
 	const auto* text = saved.get();
-	Writer writer(std::move(saved));
-	renamed->Activity::Save(writer);
+	IniWriter writer(std::move(saved));
+	writer.WriteAs<Activity>(*renamed);
 	expect("saved team limit", text->str().find("MaxNetworkPlayersPerTeam = 1") != std::string::npos);
 
 	auto capacityOfCopy = [](const std::string& properties) {
@@ -3122,8 +3122,8 @@ bool SecurityCheck::CheckSettingsNames() {
 		g_SettingsMan.SetPlayerNetworkName(typed);
 		g_SettingsMan.SetLobbyServerAddress("host.example:27650");
 		{
-			Writer writer(path);
-			g_SettingsMan.Save(writer);
+			IniWriter writer(path);
+			writer.WriteObject(g_SettingsMan);
 		}
 		g_SettingsMan.SetPlayerNetworkName("Dummy");
 		g_SettingsMan.SetLobbyServerAddress("");
@@ -3137,8 +3137,8 @@ bool SecurityCheck::CheckSettingsNames() {
 	// Online play turned off must stay off through later saves, such as the one setting a name does, and a file without the line gets the default.
 	auto saveAndRead = [&path](bool dropAddressLine) {
 		{
-			Writer writer(path);
-			g_SettingsMan.Save(writer);
+			IniWriter writer(path);
+			writer.WriteObject(g_SettingsMan);
 		}
 		if (dropAddressLine) {
 			std::ifstream in(path);

@@ -386,7 +386,10 @@ int MovableObject::ReadProperty(const std::string_view& propName, Reader& reader
 	MatchProperty("RandomizeEffectRotAngleEveryFrame", { reader >> m_RandomizeEffectRotAngleEveryFrame; });
 	MatchProperty("EffectStopTime", {
 		reader >> m_EffectStopTime;
-		m_EffectStopTime = std::max(m_EffectStopTime, static_cast<int>(g_TimerMan.GetDeltaTimeMS()) + 1);
+		// At or below 0, Create makes this the lifetime.
+		if (m_EffectStopTime > 0) {
+			m_EffectStopTime = std::max(m_EffectStopTime, static_cast<int>(g_TimerMan.GetDeltaTimeMS()) + 1);
+		}
 	});
 	MatchProperty("EffectStartStrength", {
 		float strength;
@@ -465,6 +468,12 @@ template <typename WriterType> int MovableObject::WriteTo(WriterType& writer) co
 	writer.NewProperty("PinStrength", &MovableObject::m_PinStrength);
 	writer.NewProperty("RestThreshold", &MovableObject::m_RestThreshold);
 	writer.NewProperty("LifeTime", &MovableObject::m_Lifetime);
+	// An age is always passing, so a hash leaves it out, or nothing would ever match its preset. A preset itself has no age worth writing.
+	if constexpr (std::same_as<WriterType, IniWriter>) {
+		if (!IsOriginalPreset()) {
+			writer.NewProperty("Age", GetAge());
+		}
+	}
 	writer.NewProperty("Sharpness", &MovableObject::m_Sharpness);
 	writer.NewProperty("HitsMOs", &MovableObject::m_HitsMOs);
 	writer.NewProperty("GetsHitByMOs", &MovableObject::m_GetsHitByMOs);
@@ -495,7 +504,10 @@ template <typename WriterType> int MovableObject::WriteTo(WriterType& writer) co
 	writer.NewProperty("ScreenEffect", &MovableObject::m_ScreenEffectFile);
 	writer.NewProperty("PostEffectEnabled", &MovableObject::m_PostEffectEnabled);
 	writer.NewProperty("EffectStartTime", &MovableObject::m_EffectStartTime);
-	writer.NewProperty("EffectStopTime", &MovableObject::m_EffectStopTime);
+	// One that came from the lifetime is written as 0, for Create to do the same again.
+	if (writer.ShouldWrite(&MovableObject::m_EffectStopTime)) {
+		writer.NewProperty("EffectStopTime", m_EffectStopTime == static_cast<int>(m_Lifetime) ? 0 : m_EffectStopTime);
+	}
 
 	writer.NewProperty("EffectStartStrength", [](const MovableObject& object) { return (float)object.m_EffectStartStrength / 255.0f; });
 

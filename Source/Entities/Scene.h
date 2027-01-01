@@ -30,8 +30,6 @@ namespace RTE {
 	class Scene : public Entity {
 
 		friend struct EntityLuaBindings;
-		friend class MovableMan; // For SaveSceneObject, which MovableMan writes single MOs out with.
-		friend class SecurityCheck; // For SaveSceneObject, to write MOs as MovableMan does.
 
 		/// Public member variable, method and friend function declarations
 	public:

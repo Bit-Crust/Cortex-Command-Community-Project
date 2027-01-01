@@ -375,8 +375,15 @@ const Entity* PresetMan::GetEntityPresetOfClass(Reader& reader, const std::strin
 				m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
 			}
 
+			// What's in play refers to exactly one preset, which the module it was copied from is part of naming. Looked for by name alone, it could be another module's, or nobody's if it's a mod's.
+			if (!reader.GetRegistersPresets()) {
+				pReturnPreset = pNewInstance->GetPreset();
+			}
+
 			// Regardless of whether there was a collision or not, use whatever now exists in the instance map of that class and name
-			pReturnPreset = m_pDataModules[whichModule]->GetEntityPreset(pNewInstance->GetClassName(), pNewInstance->GetPresetName());
+			if (!pReturnPreset) {
+				pReturnPreset = m_pDataModules[whichModule]->GetEntityPreset(pNewInstance->GetClassName(), pNewInstance->GetPresetName());
+			}
 			// If the instance wasn't found in the specific DataModule, try to find it in all the official ones instead
 			if (!pReturnPreset) {
 				RTEAssert(m_OfficialModuleCount <= m_pDataModules.size(), "More official modules than modules loaded?!");

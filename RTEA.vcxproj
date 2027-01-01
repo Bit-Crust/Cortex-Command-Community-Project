@@ -849,6 +849,7 @@
     <ClInclude Include="Source\System\SecurityCheck.h" />
     <ClInclude Include="Source\System\Fuzzing.h" />
     <ClInclude Include="Source\System\RebuildPacket.h" />
+    <ClInclude Include="Source\System\RoundTripCheck.h" />
     <ClInclude Include="Source\System\TerrainSync.h" />
     <ClInclude Include="Source\System\NetFragments.h" />
     <ClInclude Include="Source\System\NetChatGlyphs.h" />
@@ -1599,6 +1600,7 @@
     <ClCompile Include="Source\System\SecurityCheck.cpp" />
     <ClCompile Include="Source\System\Fuzzing.cpp" />
     <ClCompile Include="Source\System\RebuildPacket.cpp" />
+    <ClCompile Include="Source\System\RoundTripCheck.cpp" />
     <ClCompile Include="Source\System\TerrainSync.cpp" />
     <ClCompile Include="Source\System\InstantInput.cpp" />
     <ClCompile Include="Source\System\System.cpp" />

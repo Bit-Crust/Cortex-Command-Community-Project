@@ -310,6 +310,14 @@ template <typename WriterType> int SettingsMan::WriteTo(WriterType& writer) cons
 	writer.NewProperty("SmartBuyMenuNavigation", m_EnableSmartBuyMenuNavigation);
 	writer.NewProperty("ScrapCompactingHeight", g_SceneMan.m_ScrapCompactingHeight);
 	writer.NewProperty("AutomaticGoldDeposit", m_AutomaticGoldDeposit);
+	// An empty value is ignored when read, so an empty name isn't written, and no lobby server is written as "-" so that it doesn't come back as the default.
+	if (std::string name = PlayerNameSafe(m_PlayerNetworkName); !name.empty()) {
+		writer.NewProperty("PlayerNetworkName", name);
+	}
+	std::string address = IniSafe(m_LobbyServerAddress);
+	writer.NewProperty("LobbyServerAddress", address.empty() ? std::string("-") : address);
+	writer.NewProperty("ChatHeight", m_ChatHeight);
+	writer.NewProperty("ChatVolume", m_ChatVolume);
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);

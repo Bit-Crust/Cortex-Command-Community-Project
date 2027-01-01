@@ -11,6 +11,8 @@
 
 /////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\/////\\\\\*/
 
+static bool s_RoundTripCheckRequested = false; //!< Whether to check that presets survive being copied, written and read, instead of playing.
+
 /// <summary>
 /// Main driver implementation of the Retro Terrain Engine.
 /// Data Realms, LLC - http://www.datarealms.com
@@ -72,6 +74,7 @@
 #include "NetLobby.h"
 #include "NetRoster.h"
 #include "SecurityCheck.h"
+#include "RoundTripCheck.h"
 #include "Fuzzing.h"
 
 #include "RenderTarget.h"
@@ -224,6 +227,8 @@ void HandleEarlyMainArgs(int argCount, char** argValue) {
 			std::exit(terrainPassed && optOutPassed && playerNamesPassed && turnsPassed && pendingInputPassed && instantInputPassed && inputDelayPassed && historyPassed && speedStatsPassed && lobbySetupPassed && modFilesPassed && alarmEventsPassed && portableMathPassed && liveInputPassed ? 0 : 1);
 		} else if (currentArg == "-check-security") {
 			SecurityCheck::Request();
+		} else if (currentArg == "-check-round-trip") {
+			s_RoundTripCheckRequested = true;
 		} else if (!lastArg && currentArg == "-fuzz") {
 			// libFuzzer gets the folders and -flag=value arguments that follow the target, up to the next of the game's own options.
 			// A job that libFuzzer's -fork starts has libFuzzer's arguments in front instead, up to -ignore_remaining_args=1, and the game's own after.
@@ -983,6 +988,9 @@ int main(int argc, char** argv) {
 	// The security checks need the data modules, and run instead of the game.
 	if (SecurityCheck::IsRequested()) {
 		std::exit(SecurityCheck::Run() ? 0 : 1);
+	}
+	if (s_RoundTripCheckRequested) {
+		std::exit(RoundTripCheck::Run() ? 0 : 1);
 	}
 	// So does fuzzing, except for the targets that need a game, which starts as usual.
 	if (Fuzzing::IsRequested()) {

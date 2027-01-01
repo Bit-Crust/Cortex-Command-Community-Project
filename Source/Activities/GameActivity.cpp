@@ -310,6 +310,19 @@ template <typename WriterType> int GameActivity::WriteTo(WriterType& writer) con
 
 	writer.NewProperty("CPUTeam", m_CPUTeam);
 	writer.NewProperty("DeliveryDelay", m_DeliveryDelay);
+	writer.NewProperty("DefaultFogOfWar", &GameActivity::m_DefaultFogOfWar);
+	writer.NewProperty("DefaultRequireClearPathToOrbit", &GameActivity::m_DefaultRequireClearPathToOrbit);
+	writer.NewProperty("DefaultDeployUnits", &GameActivity::m_DefaultDeployUnits);
+	writer.NewProperty("DefaultGoldCakeDifficulty", &GameActivity::m_DefaultGoldCakeDifficulty);
+	writer.NewProperty("DefaultGoldEasyDifficulty", &GameActivity::m_DefaultGoldEasyDifficulty);
+	writer.NewProperty("DefaultGoldMediumDifficulty", &GameActivity::m_DefaultGoldMediumDifficulty);
+	writer.NewProperty("DefaultGoldHardDifficulty", &GameActivity::m_DefaultGoldHardDifficulty);
+	writer.NewProperty("DefaultGoldNutsDifficulty", &GameActivity::m_DefaultGoldNutsDifficulty);
+	writer.NewProperty("DefaultGoldMaxDifficulty", &GameActivity::m_DefaultGoldMaxDifficulty);
+	writer.NewProperty("FogOfWarSwitchEnabled", &GameActivity::m_FogOfWarSwitchEnabled);
+	writer.NewProperty("DeployUnitsSwitchEnabled", &GameActivity::m_DeployUnitsSwitchEnabled);
+	writer.NewProperty("GoldSwitchEnabled", &GameActivity::m_GoldSwitchEnabled);
+	writer.NewProperty("RequireClearPathToOrbitSwitchEnabled", &GameActivity::m_RequireClearPathToOrbitSwitchEnabled);
 	writer.NewProperty("BuyMenuEnabled", m_BuyMenuEnabled);
 	writer.NewProperty("_StartingGold", m_StartingGold);
 	writer.NewProperty("_FogOfWarEnabled", m_FogOfWarEnabled);
@@ -321,6 +334,7 @@ template <typename WriterType> int GameActivity::WriteTo(WriterType& writer) con
 		}
 		
 		writer.NewProperty(PropName("Team" + std::to_string(team + 1) + "Tech"), GetTeamTech(team));
+		writer.NewProperty(PropName("Team" + std::to_string(team + 1) + "TechSwitchEnabled"), [team](const GameActivity& object) { return object.m_TeamTechSwitchEnabled[team]; });
 	}
 
 	return 0;

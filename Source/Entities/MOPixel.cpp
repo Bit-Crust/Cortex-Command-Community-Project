@@ -102,7 +102,8 @@ template <typename WriterType> int MOPixel::WriteTo(WriterType& writer) const {
 	MovableObject::WriteTo(writer);
 
 	writer.NewEntityPointerProperty("Atom", &MOPixel::m_Atom);
-	writer.NewProperty("Color", &MOPixel::m_Color);
+	// The exact palette index becomes terrain when this settles, and more than one index can have the same RGB values.
+	writer.NewProperty("ColorIndex", &MOPixel::GetColorIndex);
 	writer.NewProperty("MinLethalRange", &MOPixel::m_MinLethalRange);
 	writer.NewProperty("MaxLethalRange", &MOPixel::m_MaxLethalRange);
 	writer.NewProperty("Staininess", &MOPixel::m_Staininess);

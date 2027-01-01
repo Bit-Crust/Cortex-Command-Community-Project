@@ -154,6 +154,9 @@
     <ClInclude Include="Source\System\RebuildPacket.h">
       <Filter>System</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\RoundTripCheck.h">
+      <Filter>System</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\TerrainSync.h">
       <Filter>System</Filter>
     </ClInclude>
@@ -896,6 +899,9 @@
       <Filter>System</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\RebuildPacket.cpp">
+      <Filter>System</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\RoundTripCheck.cpp">
       <Filter>System</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\TerrainSync.cpp">

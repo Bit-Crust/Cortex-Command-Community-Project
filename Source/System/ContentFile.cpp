@@ -49,6 +49,7 @@ int ContentFile::Create(const ContentFile& reference) {
 	m_DataPathExtension = reference.m_DataPathExtension;
 	m_DataPathWithoutExtension = reference.m_DataPathWithoutExtension;
 	m_DataModuleID = reference.m_DataModuleID;
+	m_IsMemoryPNG = reference.m_IsMemoryPNG;
 
 	return 0;
 }

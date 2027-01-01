@@ -483,9 +483,7 @@ bool Reader::DiscardEmptySpace() {
 
 void Reader::ReportRecoverableError(const std::string& errorDesc) const {
 	// What the other machine sent can't be allowed to bring up an assert.
-	if (m_Strict) {
-		ReportError(errorDesc);
-	} else if (!m_CanFail) {
+	if (!m_CanFail && !m_Strict) {
 		RTEAssert(false, errorDesc + "\nError happened in " + m_FilePath + " at line " + std::to_string(m_CurrentLine) + "!");
 	} else {
 		g_ConsoleMan.PrintString("ERROR: " + errorDesc + " in " + m_FilePath + " at line " + std::to_string(m_CurrentLine) + ", skipping!");

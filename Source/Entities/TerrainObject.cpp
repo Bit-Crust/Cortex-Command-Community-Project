@@ -104,7 +104,10 @@ template <typename WriterType> int TerrainObject::WriteTo(WriterType& writer) co
 	writer.NewProperty("FGColorFile", &TerrainObject::m_FGColorFile);
 	writer.NewProperty("BGColorFile", &TerrainObject::m_BGColorFile);
 	writer.NewProperty("MaterialFile", &TerrainObject::m_MaterialFile);
-	writer.NewProperty("BitmapOffset", &TerrainObject::m_BitmapOffset);
+	// An offset that was given is written even when it's the same as a new object's, or reading this would have Create work one out.
+	if (writer.ShouldWrite(&TerrainObject::m_BitmapOffset) || writer.ShouldWrite(&TerrainObject::m_OffsetDefined)) {
+		writer.NewProperty("BitmapOffset", m_BitmapOffset);
+	}
 	writer.NewSequence("_ClearChildObjects", "AddChildObject", &TerrainObject::m_ChildObjects);
 
 	return 0;

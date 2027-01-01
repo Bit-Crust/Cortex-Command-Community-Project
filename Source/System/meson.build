@@ -41,6 +41,7 @@ sources += files(
 'UntrustedInput.cpp',
 'SecurityCheck.cpp',
 'RebuildPacket.cpp',
+'RoundTripCheck.cpp',
 'TerrainSync.cpp',
 'Fuzzing.cpp',
 'InstantInput.cpp',

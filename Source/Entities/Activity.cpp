@@ -256,6 +256,7 @@ template <typename WriterType> int Activity::WriteTo(WriterType& writer) const {
 	writer.NewProperty("Description", &Activity::m_Description);
 	writer.NewProperty("SceneName", &Activity::m_SceneName);
 	writer.NewProperty("MaxPlayerSupport", &Activity::m_MaxPlayerSupport);
+	writer.NewProperty("MaxNetworkPlayersPerTeam", &Activity::m_MaxNetworkPlayersPerTeam);
 	writer.NewProperty("MinTeamsRequired", &Activity::m_MinTeamsRequired);
 	writer.NewProperty("Difficulty", &Activity::m_Difficulty);
 	writer.NewProperty("CraftOrbitAtTheEdge", &Activity::m_CraftOrbitAtTheEdge);

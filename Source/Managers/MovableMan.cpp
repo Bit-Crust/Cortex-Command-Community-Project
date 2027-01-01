@@ -916,8 +916,8 @@ std::string MovableMan::GetSyncText(const MovableObject* movableObject) const {
 	}
 	auto stream = std::make_unique<std::ostringstream>();
 	std::ostringstream* text = stream.get();
-	Writer writer(std::move(stream));
-	g_SceneMan.GetScene()->SaveSceneObject(writer, movableObject, false, true);
+	IniWriter writer(std::move(stream));
+	writer << *movableObject;
 	return text->str();
 }
 

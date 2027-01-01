@@ -348,6 +348,11 @@ template <typename WriterType> int ACraft::WriteTo(WriterType& writer) const {
 	writer.NewProperty("ScuttleIfFlippedTime", &ACraft::m_ScuttleIfFlippedTime);
 	writer.NewProperty("ScuttleOnDeath", &ACraft::m_ScuttleOnDeath);
 
+	// What was picked up with the hatch open is only kept apart until the hatch closes, and a craft is read with its hatch closed.
+	for (const MovableObject* collectedItem: m_CollectedInventory) {
+		writer.NewProperty("AddInventory", *collectedItem);
+	}
+
 	return 0;
 }
 template int ACraft::WriteTo(IniWriter& writer) const;
